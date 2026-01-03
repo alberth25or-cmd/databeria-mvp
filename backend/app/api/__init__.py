@@ -1,0 +1,5 @@
+"""
+API module - Endpoints FastAPI
+"""
+
+

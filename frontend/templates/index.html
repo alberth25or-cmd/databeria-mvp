@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Databeria - Generación Automática de Gráficos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background-color: #0F172A;
+            color: #E5E7EB;
+        }
+    </style>
+</head>
+<body>
+    <div class="min-h-screen">
+        <!-- Header -->
+        <header class="border-b border-gray-700">
+            <div class="container mx-auto px-4 py-6">
+                <h1 class="text-3xl font-bold text-[#38BDF8]">Databeria</h1>
+                <p class="text-[#94A3B8] mt-2">Generación automática de gráficos profesionales</p>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="container mx-auto px-4 py-8">
+            <div class="max-w-4xl mx-auto">
+                <!-- Tabs -->
+                <div class="flex space-x-4 mb-8 border-b border-gray-700">
+                    <button class="tab-button px-6 py-3 font-medium text-[#38BDF8] border-b-2 border-[#38BDF8]" data-tab="csv">
+                        📁 Subir CSV
+                    </button>
+                    <button class="tab-button px-6 py-3 font-medium text-[#94A3B8] hover:text-[#38BDF8]" data-tab="text">
+                        📝 Texto Natural
+                    </button>
+                </div>
+
+                <!-- CSV Upload Tab -->
+                <div id="csv-tab" class="tab-content">
+                    <div class="bg-gray-800 rounded-lg p-6 border border-gray-700">
+                        <h2 class="text-xl font-semibold mb-4">Subir archivo CSV</h2>
+                        <form id="csv-form" class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Archivo CSV</label>
+                                <input type="file" id="csv-file" accept=".csv" class="block w-full text-sm text-gray-400 file:mr-4 file:py-2 file:px-4 file:rounded file:border-0 file:text-sm file:font-semibold file:bg-[#38BDF8] file:text-white hover:file:bg-[#22D3EE]">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Tipo de gráfico (opcional)</label>
+                                <select id="csv-chart-type" class="w-full bg-gray-700 border border-gray-600 rounded px-4 py-2 text-white">
+                                    <option value="">Auto-detectar</option>
+                                    <option value="bar">Barras Vertical</option>
+                                    <option value="bar_horizontal">Barras Horizontal</option>
+                                    <option value="line">Líneas</option>
+                                    <option value="pie">Circular</option>
+                                    <option value="scatter">Dispersión</option>
+                                    <option value="area">Área</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="w-full bg-[#38BDF8] hover:bg-[#22D3EE] text-white font-semibold py-3 px-6 rounded transition">
+                                Generar Gráfico
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Text Input Tab -->
+                <div id="text-tab" class="tab-content hidden">
+                    <div class="bg-gray-800 rounded-lg p-6 border border-gray-700">
+                        <h2 class="text-xl font-semibold mb-4">Ingresar texto en lenguaje natural</h2>
+                        <form id="text-form" class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Texto con datos</label>
+                                <textarea id="text-input" rows="4" class="w-full bg-gray-700 border border-gray-600 rounded px-4 py-2 text-white placeholder-gray-400" placeholder='Ejemplo: "Según INEI 2024, la informalidad laboral es: Lima 63%, Arequipa 54%, Cusco 71%."'></textarea>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Tipo de gráfico (opcional)</label>
+                                <select id="text-chart-type" class="w-full bg-gray-700 border border-gray-600 rounded px-4 py-2 text-white">
+                                    <option value="">Auto-detectar</option>
+                                    <option value="bar">Barras Vertical</option>
+                                    <option value="bar_horizontal">Barras Horizontal</option>
+                                    <option value="line">Líneas</option>
+                                    <option value="pie">Circular</option>
+                                    <option value="scatter">Dispersión</option>
+                                    <option value="area">Área</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="w-full bg-[#38BDF8] hover:bg-[#22D3EE] text-white font-semibold py-3 px-6 rounded transition">
+                                Generar Gráfico
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Chart Preview -->
+                <div id="chart-preview" class="mt-8 hidden">
+                    <div class="bg-gray-800 rounded-lg p-6 border border-gray-700">
+                        <h2 class="text-xl font-semibold mb-4">Vista Previa</h2>
+                        <div id="chart-container"></div>
+                        <div class="mt-4 flex space-x-4">
+                            <button id="export-web" class="bg-[#38BDF8] hover:bg-[#22D3EE] text-white font-semibold py-2 px-4 rounded transition">
+                                Exportar Web
+                            </button>
+                            <button id="export-instagram" class="bg-[#38BDF8] hover:bg-[#22D3EE] text-white font-semibold py-2 px-4 rounded transition">
+                                Exportar Instagram
+                            </button>
+                            <button id="export-report" class="bg-[#38BDF8] hover:bg-[#22D3EE] text-white font-semibold py-2 px-4 rounded transition">
+                                Exportar Reporte
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Scripts (se implementarán en fase de frontend) -->
+    <script>
+        // Tab switching
+        document.querySelectorAll('.tab-button').forEach(button => {
+            button.addEventListener('click', () => {
+                const tab = button.dataset.tab;
+                document.querySelectorAll('.tab-button').forEach(b => {
+                    b.classList.remove('text-[#38BDF8]', 'border-b-2', 'border-[#38BDF8]');
+                    b.classList.add('text-[#94A3B8]');
+                });
+                button.classList.add('text-[#38BDF8]', 'border-b-2', 'border-[#38BDF8]');
+                button.classList.remove('text-[#94A3B8]');
+                
+                document.querySelectorAll('.tab-content').forEach(content => {
+                    content.classList.add('hidden');
+                });
+                document.getElementById(`${tab}-tab`).classList.remove('hidden');
+            });
+        });
+
+        // Form handlers (pendiente implementación)
+        document.getElementById('csv-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            console.log('CSV form submitted - pendiente implementación');
+        });
+
+        document.getElementById('text-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            console.log('Text form submitted - pendiente implementación');
+        });
+    </script>
+</body>
+</html>
+
+
